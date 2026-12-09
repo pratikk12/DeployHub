@@ -1,11 +1,7 @@
-const express = require('express');
-const app = express();
-const port = 3000;
+require('dotenv').config();
+app = require('./src/app');
+const PORT = process.env.PORT || 5000;
 
-app.get('/', (req, res)=>{
-    res.send('DeployMyProject server has setup')
-});
-
-app.listen(port, ()=>{
-    console.log(`Server is running on port : http://localhost:${port}`);
+app.listen(PORT, ()=>{
+    console.log(`DeployHub Server is running on port : http://localhost:${PORT}`);
 });

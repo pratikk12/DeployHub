@@ -1,0 +1,7 @@
+# AI Agent Skills
+server/.agents/
+server/.claude/
+server/.windsurf/
+
+# Generated Prisma Client
+server/src/generated/prisma/

@@ -2,7 +2,7 @@ import prisma from '../config/database.js';
 const DEVELOPMENT_USER_EMAIL = 'localuser@deployhub.test';
 
 export async function createProject({ name, repositoryUrl }) {
-    // Find/Create temprory development user (No Aunthenication right now)
+    // Find/Create temporary development user (No Aunthentication right now)
     const owner = await prisma.user.upsert({
         where: {
             email: DEVELOPMENT_USER_EMAIL,
@@ -23,5 +23,28 @@ export async function createProject({ name, repositoryUrl }) {
     });
 
     return project;
+}
+
+export async function getAllProjects() {
+    const owner = await prisma.user.findUnique({
+        where: {
+            email: DEVELOPMENT_USER_EMAIL
+        }
+    });
+
+    if (!owner) {
+        return [];
+    }
+
+    const projects = await prisma.project.findMany({
+        where: {
+            ownerId: owner.id,
+        },
+        orderBy: {
+            createdAt: "desc",
+        },
+    });
+
+    return projects;
 }
 

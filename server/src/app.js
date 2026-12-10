@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import projectRoutes from "./routes/project.routes.js"
 
 const app = express();
 
@@ -14,5 +15,7 @@ app.get("/api/health", (req, res) => {
         message: "DeployHub API is running",
     });
 });
+
+app.use('/api/projects', projectRoutes);
 
 export default app;

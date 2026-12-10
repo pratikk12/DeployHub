@@ -1,4 +1,4 @@
-import { createProject } from "../services/project.service.js";
+import { createProject, getAllProjects } from "../services/project.service.js";
 
 export async function createProjectCotroller(req, res) {
     try {
@@ -32,6 +32,25 @@ export async function createProjectCotroller(req, res) {
 
             success: false,
             message: "Internal server error",
+        })
+    }
+}
+
+export async function getAllProjectsController(req, res) {
+    try{
+        const projects = await getAllProjects();
+
+        return res.status(200).json({
+            success : true,
+            count : projects.length,
+            data : projects,
+        });
+    }catch(error){
+        console.error(`get all projects error : ${error}`);
+        
+        return res.status(500).json({
+            success : false,
+            message : "Internal server error.", 
         })
     }
 }

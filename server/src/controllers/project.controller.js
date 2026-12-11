@@ -1,6 +1,6 @@
 import { createProject, getAllProjects } from "../services/project.service.js";
 
-export async function createProjectCotroller(req, res) {
+export async function createProjectController(req, res) {
     try {
         // extract data from incomming request
         const { name, repositoryUrl } = req.body;

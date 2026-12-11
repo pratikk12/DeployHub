@@ -46,5 +46,26 @@ export async function getAllProjects() {
     });
 
     return projects;
+};
+
+export async function getProjectById(projectId) {
+    const owner  = await prisma.user.findUnique({
+        where :{
+            email : DEVELOPMENT_USER_EMAIL,
+        },
+    });
+
+    if(!owner){
+        return null;
+    }
+
+    const project = await prisma.project.findFirst({
+        where : {
+            id : projectId,
+            ownerId : owner.id,
+        },
+    });
+
+    return project;
 }
 

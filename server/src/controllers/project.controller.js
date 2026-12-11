@@ -1,4 +1,4 @@
-import { createProject, getAllProjects } from "../services/project.service.js";
+import { createProject, getAllProjects, getProjectById } from "../services/project.service.js";
 
 export async function createProjectController(req, res) {
     try {
@@ -37,20 +37,45 @@ export async function createProjectController(req, res) {
 }
 
 export async function getAllProjectsController(req, res) {
-    try{
+    try {
         const projects = await getAllProjects();
 
         return res.status(200).json({
-            success : true,
-            count : projects.length,
-            data : projects,
+            success: true,
+            count: projects.length,
+            data: projects,
         });
-    }catch(error){
+    } catch (error) {
         console.error(`get all projects error : ${error}`);
-        
+
         return res.status(500).json({
-            success : false,
-            message : "Internal server error.", 
+            success: false,
+            message: "Internal server error.",
         })
     }
 }
+
+export async function getProjectController(req, res) {
+    try {
+        const { projectId } = req.params;
+
+        const project = await getProjectById(projectId);
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message : "Project not found"
+            });
+        }
+        return res.status(200).json({
+            success : true,
+            data : project
+        })
+
+    } catch (error) {
+        console.error(`Get project error : ${error}`);
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        })
+    }
+} 

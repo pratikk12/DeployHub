@@ -1,4 +1,9 @@
-import { createProject, getAllProjects, getProjectById } from "../services/project.service.js";
+import {
+    createProject,
+    getAllProjects,
+    getProjectById,
+    deleteProject
+} from "../services/project.service.js";
 
 export async function createProjectController(req, res) {
     try {
@@ -18,7 +23,7 @@ export async function createProjectController(req, res) {
             name: name.trim(),
             repositoryUrl: repositoryUrl.trim(),
         });
-        console.log("project : ", project);
+
         return res.status(201).json({
             success: true,
             message: "Project created successfully",
@@ -63,12 +68,12 @@ export async function getProjectController(req, res) {
         if (!project) {
             return res.status(404).json({
                 success: false,
-                message : "Project not found"
+                message: "Project not found"
             });
         }
         return res.status(200).json({
-            success : true,
-            data : project
+            success: true,
+            data: project
         })
 
     } catch (error) {
@@ -78,4 +83,32 @@ export async function getProjectController(req, res) {
             message: "Internal server error"
         })
     }
-} 
+}
+
+export async function deleteProjectController(req, res) {
+    try {
+        const { projectId } = req.params;
+
+        const project = await deleteProject(projectId);
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Project deleted successfully",
+            data: project,
+        });
+
+    } catch (error) {
+        console.error(`Delete Project Error : ${error}`)
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        })
+    }
+}

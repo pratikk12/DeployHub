@@ -100,3 +100,35 @@ export async function deleteProject(projectId) {
     return deletedProject;
 }
 
+
+export async function updateProject(projectId, updateData) {
+    const owner = await prisma.user.findUnique({
+        where: {
+            email: DEVELOPMENT_USER_EMAIL,
+        },
+    });
+
+    if (!owner) {
+        return null;
+    }
+
+    const project = await prisma.project.findFirst({
+        where: {
+            id: projectId,
+            ownerId: owner.id,
+        },
+    });
+
+    if (!project) {
+        return null;
+    }
+
+    const updatedProject = await prisma.project.update({
+        where: {
+            id: project.id,
+        },
+        data: updateData
+    });
+
+    return updatedProject;
+}

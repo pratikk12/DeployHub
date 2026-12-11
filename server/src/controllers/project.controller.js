@@ -2,7 +2,8 @@ import {
     createProject,
     getAllProjects,
     getProjectById,
-    deleteProject
+    deleteProject,
+    updateProject,
 } from "../services/project.service.js";
 
 export async function createProjectController(req, res) {
@@ -109,6 +110,66 @@ export async function deleteProjectController(req, res) {
         return res.status(500).json({
             success: false,
             message: "Internal server error"
+        })
+    }
+}
+
+export async function updateProjectController(req, res) {
+    try {
+
+        const { projectId } = req.params;
+        const { name, repositoryUrl } = req.body;
+
+        if (name === undefined && repositoryUrl === undefined) {
+            return res.status(400).json({
+                success: false,
+                message: "At least one field is required to update the project."
+            });
+        }
+
+        if (name !== undefined && (typeof name !== "string" || !name.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Project name must be non-empty string.",
+            });
+        }
+
+        if (repositoryUrl !== undefined && (typeof repositoryUrl !== "string" || !repositoryUrl.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Repository URL must be non-empty string.",
+            });
+        }
+
+        const updateData = {};
+
+        if (name !== undefined) {
+            updateData.name = name.trim()
+        }
+        if (repositoryUrl !== undefined) {
+            updateData.repositoryUrl = repositoryUrl.trim()
+        }
+
+        const project = await updateProject(projectId, updateData);
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "project not found.",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Project updated successfully.",
+            data: project,
+        });
+
+    } catch (error) {
+        console.error(`Update project error ${error}`);
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
         })
     }
 }

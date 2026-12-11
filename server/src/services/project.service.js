@@ -2,7 +2,7 @@ import prisma from '../config/database.js';
 const DEVELOPMENT_USER_EMAIL = 'localuser@deployhub.test';
 
 export async function createProject({ name, repositoryUrl }) {
-    // Find/Create temporary development user (No Aunthentication right now)
+    // Find/Create temporary development user (No Authentication right now)
     const owner = await prisma.user.upsert({
         where: {
             email: DEVELOPMENT_USER_EMAIL,
@@ -49,23 +49,54 @@ export async function getAllProjects() {
 };
 
 export async function getProjectById(projectId) {
-    const owner  = await prisma.user.findUnique({
-        where :{
-            email : DEVELOPMENT_USER_EMAIL,
+    const owner = await prisma.user.findUnique({
+        where: {
+            email: DEVELOPMENT_USER_EMAIL,
         },
     });
 
-    if(!owner){
+    if (!owner) {
         return null;
     }
 
     const project = await prisma.project.findFirst({
-        where : {
-            id : projectId,
-            ownerId : owner.id,
+        where: {
+            id: projectId,
+            ownerId: owner.id,
         },
     });
 
     return project;
+}
+
+export async function deleteProject(projectId) {
+    const owner = await prisma.user.findUnique({
+        where: {
+            email: DEVELOPMENT_USER_EMAIL,
+        },
+    });
+
+    if (!owner) {
+        return null;
+    }
+
+    const project = await prisma.project.findFirst({
+        where: {
+            id: projectId,
+            ownerId: owner.id,
+        },
+    });
+
+    if (!project) {
+        return null;
+    }
+
+    const deletedProject = await prisma.project.delete({
+        where: {
+            id: project.id,
+        },
+    });
+
+    return deletedProject;
 }
 

@@ -29,3 +29,13 @@ export async function createDeployment(projectId) {
 
     return deployment;
 }
+
+export async function getDeploymentById(deploymentId) {
+    const deployment = await prisma.deployment.findUnique({
+        where: {
+            id: deploymentId
+        },
+    });
+
+    return deployment;
+}

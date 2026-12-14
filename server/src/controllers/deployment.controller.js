@@ -1,4 +1,4 @@
-import { createDeployment } from "../services/deployment.service.js";
+import { createDeployment, getDeploymentById } from "../services/deployment.service.js";
 
 export async function createDeploymentController(req, res) {
     try {
@@ -25,4 +25,35 @@ export async function createDeploymentController(req, res) {
         })
 
     }
+}
+
+export async function getDeploymentByIdController(req, res) {
+    try {
+        const { deploymentId } = req.params;
+
+        const deployment = await getDeploymentById(deploymentId)
+
+        if (!deployment) {
+            return res.status(404).json({
+                success: false,
+                message: "Deployment not found.",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Deployment fetch successfullly",
+            data: deployment,
+        });
+
+    } catch (error) {
+        console.error("Get deployment by id error : ", error);
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        })
+
+    }
+
+
 }

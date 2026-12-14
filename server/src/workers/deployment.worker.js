@@ -1,4 +1,6 @@
+import "dotenv/config";
 import { Worker } from "bullmq";
+import prisma from "../config/database.js";
 
 const deploymentWorker = new Worker('deployment-queue',
     async (job) => {
@@ -8,8 +10,20 @@ const deploymentWorker = new Worker('deployment-queue',
         console.log("job name: ", job.name);
         console.log("job data: ", job.data);
 
-        // Actual deployment logic will be added here later
+        const { deploymentId } = job.data;
+        await prisma.deployment.update({
+            where: {
+                id: deploymentId,
+            },
+            data: {
+                status: "CLONING",
+            },
+        });
 
+        console.log("Deployment status updated to cloning.");
+
+
+        // Actual deployment logic will be added here later
         console.log("Deployment job processed successfully.");
 
         return {

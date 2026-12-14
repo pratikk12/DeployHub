@@ -1,4 +1,5 @@
 import prisma from "../config/database.js";
+import deploymentQueue from "../queues/deployment.queue.js";
 
 export async function createDeployment(projectId) {
     const project = await prisma.project.findUnique({
@@ -17,6 +18,13 @@ export async function createDeployment(projectId) {
         data: {
             projectId: project.id,
         },
+    });
+
+    //add deployment job to bullMQ
+    const job = await deploymentQueue.add("deploy-project", {
+        deploymentId: deployment.id,
+        projectId: project.id,
+        repositoryUrl: project.repositoryUrl,
     });
 
     return deployment;

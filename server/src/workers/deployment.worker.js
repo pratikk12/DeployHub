@@ -22,6 +22,17 @@ const deploymentWorker = new Worker('deployment-queue',
 
         console.log("Deployment status updated to cloning.");
 
+        await prisma.buildLog.create({
+            data: {
+                deploymentId,
+                message: "Deployment wokrer has started processing the job.",
+                level: "INFO",
+            },
+        });
+
+        console.log("BuildLog created successfully");
+
+
 
         // Actual deployment logic will be added here later
         console.log("Deployment job processed successfully.");

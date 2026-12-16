@@ -33,9 +33,20 @@ export async function createDeployment(projectId) {
 export async function getDeploymentById(deploymentId) {
     const deployment = await prisma.deployment.findUnique({
         where: {
-            id: deploymentId
+            id: deploymentId,
         },
     });
-
     return deployment;
+}
+
+export async function getDeploymentLogs(deploymentId) {
+    const logs = await prisma.buildLog.findMany({
+        where: {
+            deploymentId,
+        },
+        orderBy: {
+            createdAt: "asc",
+        },
+    });
+    return logs;
 }

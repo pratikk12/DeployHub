@@ -11,3 +11,5 @@ node_modules/
 
 # Generated Prisma Client
 src/generated/prisma/
+# Deployment repositories and generated build files
+deployments/

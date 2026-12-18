@@ -11,36 +11,73 @@ const deploymentWorker = new Worker('deployment-queue',
         console.log("job data: ", job.data);
 
         const { deploymentId } = job.data;
-        await prisma.deployment.update({
-            where: {
-                id: deploymentId,
-            },
-            data: {
-                status: "CLONING",
-            },
-        });
 
-        console.log("Deployment status updated to cloning.");
+        try {
 
-        await prisma.buildLog.create({
-            data: {
-                deploymentId,
-                message: "Deployment wokrer has started processing the job.",
-                level: "INFO",
-            },
-        });
+            await prisma.deployment.update({
+                where: {
+                    id: deploymentId,
+                },
+                data: {
+                    status: "CLONING",
+                },
+            });
 
-        console.log("BuildLog created successfully");
+            console.log("Deployment status updated to cloning.");
+
+            await prisma.buildLog.create({
+                data: {
+                    deploymentId,
+                    message: "Deployment wokrer has started processing the job.",
+                    level: "INFO",
+                },
+            });
+
+            console.log("BuildLog created successfully");
 
 
 
-        // Actual deployment logic will be added here later
-        console.log("Deployment job processed successfully.");
+            // Actual deployment logic will be added here later
+            console.log("Deployment job processed successfully.");
 
-        return {
-            success: true,
-            message: "Test deployment job completed"
-        };
+            return {
+                success: true,
+                message: "Test deployment job completed"
+            };
+        } catch (error) {
+            console.error("Deployment processing failed:", error.message);
+
+            //Update deployment and create error log
+            try {
+                await prisma.$transaction([
+                    prisma.deployment.update({
+                        where: {
+                            id: deploymentId,
+                        },
+                        data: {
+                            status: "FAILED",
+                            finishedAt: new Date(),
+                        },
+                    }),
+
+                    prisma.buildLog.create({
+                        data: {
+                            deploymentId,
+                            message: `Deployment failed : ${error.message}`,
+                            level: "ERROR",
+                        },
+                    }),
+                ]);
+                console.log("Deployment marked as");
+
+            } catch (dbError) {
+                console.error(
+                    "Failed to update deployment failure details:",
+                    dbError.message
+                );
+            }
+            throw error;
+        }
     },
     {
         connection: {

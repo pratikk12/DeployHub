@@ -5,3 +5,5 @@ server/.windsurf/
 
 # Generated Prisma Client
 server/src/generated/prisma/
+# Deployment repositories and generated build files
+deployments/

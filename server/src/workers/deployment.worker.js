@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { Worker } from "bullmq";
 import prisma from "../config/database.js";
+import { cloneRepository } from "../services/git.service.js";
 
 const deploymentWorker = new Worker('deployment-queue',
     async (job) => {
@@ -35,15 +36,36 @@ const deploymentWorker = new Worker('deployment-queue',
 
             console.log("BuildLog created successfully");
 
+            // Starting repository cloning
+            await prisma.buildLog.create({
+                data: {
+                    deploymentId,
+                    message: "Starting repository cloning...",
+                    level: "INFO",
+                },
+            });
 
+            const clonedPath = await cloneRepository(
+                job.data.reposotoryUrl,
+                deploymentId
+            );
+            console.log("Repository cloned successfully: ", clonedPath);
 
-            // Actual deployment logic will be added here later
-            console.log("Deployment job processed successfully.");
+            //Save cloning success log
+            await prisma.buildLog.create({
+                data: {
+                    deploymentId,
+                    message: "Repository cloned successfully.",
+                    level: "INFO",
+                },
+            });
 
             return {
                 success: true,
-                message: "Test deployment job completed"
-            };
+                message: "Repository cloned successfully.",
+                clonedPath,
+            }
+
         } catch (error) {
             console.error("Deployment processing failed:", error.message);
 

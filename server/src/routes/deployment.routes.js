@@ -1,5 +1,9 @@
 import express from "express"
-import { createDeploymentController, getDeploymentByIdController, getDeploymentLogsController } from "../controllers/deployment.controller.js";
+import {
+    createDeploymentController,
+    getDeploymentByIdController,
+    getDeploymentLogsController
+} from "../controllers/deployment.controller.js";
 
 
 const router = express.Router();
